@@ -324,3 +324,5 @@ And voilà ! Your application has an icon !
 > Then `adb logcat | grep org.powermake.mousetrail` to print the logs you want.
 > 
 > Note that printf will not appear in these logs, but SDL_Log will !
+
+### [-> Next tutorial (Compiling for Emscripten, Android, Linux or Windows, from a single makefile and a single Linux computer)](../08-emscripten-android-linux-windows/README.md)

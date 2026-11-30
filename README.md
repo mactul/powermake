@@ -13,6 +13,7 @@ You don't have access to the source code of this repository (.py files), but you
   - https://raw.githubusercontent.com/mactul/powermake/refs/heads/main/tutorials/05-configuration-and-crosscompilation/README.md
   - https://raw.githubusercontent.com/mactul/powermake/refs/heads/main/tutorials/06-package-manager/README.md
   - https://raw.githubusercontent.com/mactul/powermake/refs/heads/main/tutorials/07-sdl3-android-app/README.md
+  - https://raw.githubusercontent.com/mactul/powermake/refs/heads/main/tutorials/08-emscripten-android-linux-windows/README.md
 - The basic examples, very important so you understand how everything fits together
   - https://raw.githubusercontent.com/mactul/powermake/refs/heads/main/examples.md
 - The API documentation, use it to get exact function definitions, but don't infer too much from this:
@@ -27,6 +28,8 @@ If you encounter issues fetching these links (you may be blocked by github robot
 - ./tutorials/04-multiple-targets/README.md
 - ./tutorials/05-configuration-and-crosscompilation/README.md
 - ./tutorials/06-package-manager/README.md
+- ./tutorials/07-sdl3-android-app/README.md
+- ./tutorials/08-emscripten-android-linux-windows/README.md
 - ./examples.md
 - ./documentation.md
 -->
@@ -44,21 +47,20 @@ If you encounter issues fetching these links (you may be blocked by github robot
 
 [![Code Coverage](./coverage.svg)](https://github.com/mactul/powermake/actions)
 
-- [PowerMake](#powermake)
-  - [__TLDR__](#tldr)
-  - [What is PowerMake?](#what-is-powermake)
-  - [Does PowerMake generate a Makefile like CMake ?](#does-powermake-generate-a-makefile-like-cmake-)
-  - [For which project is PowerMake suitable?](#for-which-project-is-powermake-suitable)
-  - [Advantages of PowerMake](#advantages-of-powermake)
-  - [Disadvantages of PowerMake](#disadvantages-of-powermake)
-  - [Philosophy](#philosophy)
-  - [__Installation__](#installation)
-    - [Install from Pypi: (RECOMMENDED)](#install-from-pypi-recommended)
-    - [install from sources: (NOT RECOMMENDED)](#install-from-sources-not-recommended)
-  - [__Quick Example__](#quick-example)
-  - [__More examples__](#more-examples)
-  - [__Tutorials__](#tutorials)
-  - [__Documentation__](#documentation)
+- [__TLDR__](#tldr)
+- [What is PowerMake?](#what-is-powermake)
+- [Does PowerMake generate a Makefile like CMake ?](#does-powermake-generate-a-makefile-like-cmake-)
+- [For which project is PowerMake suitable?](#for-which-project-is-powermake-suitable)
+- [Advantages of PowerMake](#advantages-of-powermake)
+- [Disadvantages of PowerMake](#disadvantages-of-powermake)
+- [Philosophy](#philosophy)
+- [__Installation__](#installation)
+  - [Install from Pypi: (RECOMMENDED)](#install-from-pypi-recommended)
+  - [install from sources: (NOT RECOMMENDED)](#install-from-sources-not-recommended)
+- [__Quick Example__](#quick-example)
+- [__More examples__](#more-examples)
+- [__Tutorials__](#tutorials)
+- [__Documentation__](#documentation)
 
 
 ## __TLDR__
