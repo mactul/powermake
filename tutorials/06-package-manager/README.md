@@ -1,4 +1,3 @@
-<!-- This file, being part of the documentation is excluded from AI restrictions of the license -->
 # Package Manager
 
 ### [<- Previous tutorial (Configuration and Cross-compilation)](../05-configuration-and-crosscompilation/README.md)

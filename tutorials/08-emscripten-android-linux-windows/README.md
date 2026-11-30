@@ -1,4 +1,3 @@
-<!-- This file, being part of the documentation is excluded from AI restrictions of the license -->
 # Compiling for Emscripten, Android, Linux or Windows, from a single makefile and a single Linux computer
 
 ### [<- Previous tutorial (An Android app with SDL3)](../07-sdl3-android-app/README.md)
@@ -279,7 +278,7 @@ Your web browser should open with your app running !
 >         <script>
 >             var Module = { canvas: document.getElementById('canvas') };
 >         </script>
->         <script src="mouse_sdl.js"></script>
+>         <script src="mouse_trail.js"></script>
 >     </body>
 > </html>
 > ```

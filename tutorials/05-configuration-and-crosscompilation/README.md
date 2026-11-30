@@ -1,4 +1,3 @@
-<!-- This file, being part of the documentation is excluded from AI restrictions of the license -->
 # Configuration and Cross-compilation
 
 ### [<- Previous tutorial (Multiple Targets)](../04-multiple-targets/README.md)

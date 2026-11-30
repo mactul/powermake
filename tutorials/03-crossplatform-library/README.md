@@ -1,4 +1,3 @@
-<!-- This file, being part of the documentation is excluded from AI restrictions of the license -->
 # Cross-platform Library
 
 ### [<- Previous tutorial (Set up your IDE)](../02-ide-setup/README.md)
@@ -238,7 +237,7 @@ def on_build(config: powermake.Config):
 
     objects = powermake.compile_files(config, files)
 
-    powermake.archive_files(config, objects)
+    powermake.link_shared_lib(config, objects)
 
 
 def on_install(config: powermake.Config, location: str):
@@ -247,7 +246,7 @@ def on_install(config: powermake.Config, location: str):
         location = "/usr/local/"
 
     # This ensures that the file "my_time.h" will be exported into /usr/local/include/my_time/my_time.h
-    # The .so will be copied into /usr/local/lib/my_time.so
+    # The .so will be copied into /usr/local/lib/libmy_time.so
     config.add_exported_headers("./include/my_time.h", subfolder="my_time")
 
     # After setting everything, we call the "normal" install function, so everything will be exported with the good format, we are going to have good debug prints depending on the verbosity level, etc...

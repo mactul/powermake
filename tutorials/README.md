@@ -1,4 +1,3 @@
-<!-- This file, being part of the documentation is excluded from AI restrictions of the license -->
 # Tutorials
 
 Welcome to the tutorials section.

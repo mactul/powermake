@@ -1,4 +1,3 @@
-<!-- This file, being part of the documentation is excluded from AI restrictions of the license -->
 # Multiple Targets
 
 ### [<- Previous tutorial (Cross-platform Library)](../03-crossplatform-library/README.md)

@@ -1,4 +1,3 @@
-<!-- This file, being part of the documentation is excluded from AI restrictions of the license -->
 # An Android app with SDL3
 
 ### [<- Previous tutorial (Package Manager)](../06-package-manager/README.md)

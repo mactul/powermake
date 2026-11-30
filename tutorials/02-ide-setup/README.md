@@ -1,4 +1,3 @@
-<!-- This file, being part of the documentation is excluded from AI restrictions of the license -->
 # Set up your IDE
 
 ### [<- Previous tutorial (First PowerMake)](../01-first-powermake/README.md)

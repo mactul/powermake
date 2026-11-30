@@ -1,15 +1,13 @@
-<!-- This file, being part of the documentation is excluded from AI restrictions of the license -->
 # Examples
 
-- [Examples](#examples)
-  - [General Notes](#general-notes)
-  - [Simple C/C++ program without dependencies](#simple-cc-program-without-dependencies)
-  - [C/C++ program with compilation arguments](#cc-program-with-compilation-arguments)
-  - [C/C++ static library](#cc-static-library)
-  - [C/C++ shared library](#cc-shared-library)
-  - [Running another powermake during the compilation](#running-another-powermake-during-the-compilation)
-  - [Using a tool unsupported by PowerMake](#using-a-tool-unsupported-by-powermake)
-  - [Real examples](#real-examples)
+- [General Notes](#general-notes)
+- [Simple C/C++ program without dependencies](#simple-cc-program-without-dependencies)
+- [C/C++ program with compilation arguments](#cc-program-with-compilation-arguments)
+- [C/C++ static library](#cc-static-library)
+- [C/C++ shared library](#cc-shared-library)
+- [Running another powermake during the compilation](#running-another-powermake-during-the-compilation)
+- [Using a tool unsupported by PowerMake](#using-a-tool-unsupported-by-powermake)
+- [Real examples](#real-examples)
 
 
 ## General Notes
