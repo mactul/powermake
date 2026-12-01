@@ -34,10 +34,19 @@ jobs:
     - name: install gcc libs for i386
       run: >-
         sudo dpkg --add-architecture i386 && sudo apt update && sudo apt-get install -y linux-libc-dev:i386
-    - name: install nasm & wine & openssl-dev
+    - name: install nasm & wine & openssl-dev & emscripten
       run: |
-        sudo apt-get install -y nasm wine wine-binfmt binfmt-support libssl-dev
+        sudo apt-get install -y nasm wine wine-binfmt binfmt-support libssl-dev emscripten
         sudo update-binfmts --enable wine
+    - name: Prepare writable Emscripten cache
+      env:
+        EM_CACHE: ${{ runner.temp }}/emscripten_cache
+      run: |
+        mkdir -p "$EM_CACHE"
+        cp -rn /usr/share/emscripten/cache/* "$EM_CACHE/"
     - name: run tests
+      env:
+        EM_CACHE: ${{ runner.temp }}/emscripten_cache
+        EM_FROZEN_CACHE: "0"
       run: >-
         ./tests/tests.sh

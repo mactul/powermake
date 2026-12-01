@@ -57,12 +57,12 @@ def on_build(config: powermake.Config):
     for libname, package_name in libs:
         new_config = config.copy()
         try:
-            lib = powermake.package.find_lib(config, libname, package_name=package_name, install_dir=install_dir, disable_system_packages=True)
-            config.add_lib(lib)
+            lib = powermake.package.find_lib(new_config, libname, package_name=package_name, install_dir=install_dir, disable_system_packages=not config.target_is_emscripten())
+            new_config.add_lib(lib)
             if not config.target_is_android():
-                exe = powermake.link_files(config, objects, force=True)
+                exe = powermake.link_files(new_config, objects, force=True)
                 if config.host_simplified_architecture == config.target_simplified_architecture and config.host_operating_system.lower() == config.target_operating_system.lower():
-                    if powermake.run_command(config, [exe]) != 0:
+                    if powermake.run_command(new_config, [exe]) != 0:
                         raise powermake.PowerMakeRuntimeError(f"Program {exe} doesn't work")
             success[(libname, package_name)] = True
         except powermake.PowerMakeRuntimeError as e:

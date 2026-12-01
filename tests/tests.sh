@@ -80,6 +80,10 @@ coverage run -a ./use_zlib/makefile.py -rv --os windows --arch x86 --pkg-install
 
 coverage run -a ./mouse_trail/makefile.py -rv --os Android --pkg-install-noconfirm || failure
 
+coverage run -a ./mouse_trail/makefile.py -rv --os Emscripten --pkg-install-noconfirm || failure
+coverage run -a ./use_zlib/makefile.py -rv --arch wasm --pkg-install-noconfirm || failure
+
+
 rm -rf ./multiplatform/.vscode
 coverage run -a ./multiplatform/makefile.py --generate-vscode || failure
 if [ ! -f "./multiplatform/.vscode/launch.json" ] || [ ! -f "./multiplatform/.vscode/tasks.json" ]

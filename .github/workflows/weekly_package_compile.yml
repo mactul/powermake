@@ -12,6 +12,7 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+
 jobs:
   weekly:
     strategy:
@@ -84,6 +85,11 @@ jobs:
             target_arch: arm64
             cross_os: true
 
+          - host_os: ubuntu-latest
+            target_os: emscripten
+            target_arch: wasm
+            cross_os: true
+
     runs-on: ${{ matrix.host_os }}
     steps:
       - uses: actions/checkout@v7
@@ -135,7 +141,7 @@ jobs:
       - name: Install build deps (ubuntu)
         if: matrix.host_os == 'ubuntu-latest' && matrix.target_arch != 'arm64' || matrix.host_os == 'ubuntu-24.04-arm' || matrix.target_os == 'android'
         run: |
-          sudo apt-get install -y meson cmake autoconf automake nasm ninja-build gnome-desktop-testing libasound2-dev \
+          sudo apt-get install -y meson cmake autoconf automake nasm emscripten ninja-build gnome-desktop-testing libasound2-dev \
           libaudio-dev libfribidi-dev libjack-dev libsndio-dev libx11-dev libxext-dev \
           libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
           libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev \
@@ -182,12 +188,22 @@ jobs:
           choco install meson
           echo "C:\Program Files\Meson" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
+      - name: Prepare writable Emscripten cache
+        if: matrix.target_os == 'emscripten'
+        env:
+          EM_CACHE: ${{ runner.temp }}/emscripten_cache
+        run: |
+          mkdir -p "$EM_CACHE"
+          cp -rn /usr/share/emscripten/cache/* "$EM_CACHE/"
+
       - name: Run all libs and record results
         env:
           HOST_OS: ${{ runner.os }}
           HOST_ARCH: ${{ runner.arch }}
           TARGET_OS: ${{ matrix.target_os }}
           TARGET_ARCH: ${{ matrix.target_arch }}
+          EM_CACHE: ${{ runner.temp }}/emscripten_cache
+          EM_FROZEN_CACHE: "0"
         run: >-
           python tests/compile_all_libs/makefile.py -rv ${{ matrix.host_os == 'windows-latest' && '-l windows_config.json' || '' }}
           --arch ${{ matrix.target_arch }} ${{ matrix.cross_os && format('--os {0}', matrix.target_os) || '' }}

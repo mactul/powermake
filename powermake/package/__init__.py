@@ -758,21 +758,22 @@ def find_lib(config: Config, libname: str, *, install_dir: str = "~/.powermake/i
         pass
 
     if len(dependencies) == 0:
-        if libname == "SDL3_ttf":
-            dependencies.append(find_lib(config, "SDL3", install_dir=install_dir))
-            dependencies.append(find_lib(config, "harfbuzz", install_dir=install_dir))
-            dependencies.append(find_lib(config, "freetype", install_dir=install_dir))
-            dependencies.append(find_lib(config, "z", install_dir=install_dir))
-        if libname == "SDL2_ttf":
-            dependencies.append(find_lib(config, "SDL2", install_dir=install_dir))
-            dependencies.append(find_lib(config, "harfbuzz", install_dir=install_dir))
-            dependencies.append(find_lib(config, "freetype", install_dir=install_dir))
-            dependencies.append(find_lib(config, "z", install_dir=install_dir))
-
-        if libname == "SDL3_image":
-            dependencies.append(find_lib(config, "SDL3", install_dir=install_dir))
-        if libname == "SDL2_image":
-            dependencies.append(find_lib(config, "SDL2", install_dir=install_dir))
+        dependencies_map = {
+            "freetype": ["z"],
+            "harfbuzz": ["freetype", "z"],
+            "SDL3_ttf": ["SDL3", "harfbuzz", "freetype", "z"],
+            "SDL2_ttf": ["SDL2", "harfbuzz", "freetype", "z"],
+            "SDL3_image": ["SDL3"],
+            "SDL2_image": ["SDL2"],
+            "zip": ["z"],
+            "png": ["z"],
+            "png16": ["z"],
+            "mariadb": ["ssl", "crypto"],
+            "curl": ["ssl", "crypto", "psl"]
+        }
+        if libname in dependencies_map:
+            for d in dependencies_map[libname]:
+                dependencies.append(find_lib(config, d, install_dir=install_dir))
 
 
     return Lib(includedir=include, lib_file=lib, version=version, soname=get_soname(config, lib), is_system=is_system, dependencies=dependencies)
