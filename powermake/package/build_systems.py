@@ -23,9 +23,10 @@ from .. import compilers
 from ..config import Config
 from ..utils import makedirs
 from ..tools import EnforcedFlag
+from ..operation import run_command
 from .utils import find_closest_include_dir
 from ..exceptions import PowerMakeRuntimeError
-from ..operation import run_command
+from ..version_parser import Version, remove_version_frills, parse_version
 
 def _set_pkg_environment(config: Config, dependencies: T.List[Lib]) -> T.Tuple[T.List[str], T.List[str]]:
     if config.linker is None:
@@ -147,6 +148,14 @@ def _add_to_existing_arg(args: T.List[str], arg_prefix: str, to_add: str, sep: s
     args.append(arg_prefix + to_add)
 
 
+def get_cmake_version(cmake_path: str) -> T.Union[Version, None]:
+    try:
+        content = subprocess.check_output([cmake_path, "--version"], encoding="utf-8", stderr=subprocess.DEVNULL).splitlines()[0]
+        return parse_version(remove_version_frills(content))
+    except subprocess.CalledProcessError:
+        return None
+
+
 def run_cmake(config: Config, path: str, *additional_args: str, prefer_static: bool = False, dependencies: T.List[Lib] = []) -> None:
     cmake_path = shutil.which("cmake")
     if cmake_path is None:
@@ -260,7 +269,7 @@ def run_cmake(config: Config, path: str, *additional_args: str, prefer_static: b
                 "-DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY",
             ])
 
-            toolchain_path = os.path.join(os.path.dirname(config.c_compiler.path), "cmake/Modules/Platform/Emscripten.cmake")
+            toolchain_path = os.path.join(os.path.dirname(os.path.realpath(config.c_compiler.path)), "cmake/Modules/Platform/Emscripten.cmake")
 
             args.append(f"-DCMAKE_TOOLCHAIN_FILE={toolchain_path}")
             node_js = shutil.which('node') or shutil.which('nodejs') or 'node'
@@ -302,5 +311,15 @@ def run_cmake(config: Config, path: str, *additional_args: str, prefer_static: b
         else:
             raise PowerMakeRuntimeError("Ninja is required to compile for Android, install it with:\nwinget install -e --id Ninja-build.Ninja")
 
-    if run_command(config, [cmake_path, "-Wno-author", *cmake_generator, path, *args]) != 0:
+    cmake_version = get_cmake_version(cmake_path)
+    v4_4 = parse_version("4.4")
+
+    if cmake_version is not None and v4_4 is not None:
+        if cmake_version < v4_4:
+            args.append("-Wno-dev")
+        else:
+            args.append("-Wno-author")
+
+
+    if run_command(config, [cmake_path, *cmake_generator, path, *args]) != 0:
         raise PowerMakeRuntimeError("Unable to run cmake")
