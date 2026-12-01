@@ -302,5 +302,5 @@ def run_cmake(config: Config, path: str, *additional_args: str, prefer_static: b
         else:
             raise PowerMakeRuntimeError("Ninja is required to compile for Android, install it with:\nwinget install -e --id Ninja-build.Ninja")
 
-    if run_command(config, [cmake_path, *cmake_generator, path, *args]) != 0:
+    if run_command(config, [cmake_path, "-Wno-author", *cmake_generator, path, *args]) != 0:
         raise PowerMakeRuntimeError("Unable to run cmake")
