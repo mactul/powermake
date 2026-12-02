@@ -168,20 +168,20 @@ def run_cmake(config: Config, path: str, *additional_args: str, prefer_static: b
     args: T.List[str] = ["-DCMAKE_COMPILE_WARNING_AS_ERROR=OFF"]
     if config.c_compiler is not None:
         args.append(f"-DCMAKE_C_COMPILER={config.c_compiler.path}")
-        flags = config.c_compiler.translate_flags(["-Wno-error", "-Wno-error=stringop-overflow"])
+        flags = config.c_compiler.translate_flags(["-Wno-error=stringop-overflow", "-Wno-error=unused-command-line-argument"], silent_translation=True)
         if config.target_simplified_architecture == "x86":
             flags.extend(config.c_compiler.translate_flags(["-m32", "-msse2"]))
         args.append(f"-DCMAKE_C_FLAGS={shlex.join(flags)}")
     if config.cpp_compiler is not None:
         args.append(f"-DCMAKE_CXX_COMPILER={config.cpp_compiler.path}")
-        flags = config.cpp_compiler.translate_flags(["-Wno-error", "-Wno-error=stringop-overflow"])
+        flags = config.cpp_compiler.translate_flags(["-Wno-error=stringop-overflow", "-Wno-error=unused-command-line-argument"], silent_translation=True)
         if config.target_simplified_architecture == "x86":
             flags.extend(config.cpp_compiler.translate_flags(["-m32", "-msse2"]))
         args.append(f"-DCMAKE_CXX_FLAGS={shlex.join(flags)}")
 
     if config.as_compiler is not None and (not config.target_is_windows() or config.target_is_mingw()):
         args.append(f"-DCMAKE_ASM_COMPILER={config.as_compiler.path}")
-        flags = config.as_compiler.translate_flags(["-Wno-error", "-Wno-error=stringop-overflow"])
+        flags = config.as_compiler.translate_flags(["-Wno-error=stringop-overflow", "-Wno-error=unused-command-line-argument"], silent_translation=True)
         if config.target_simplified_architecture == "x86":
             flags.extend(config.as_compiler.translate_flags(["-m32", "-msse2"]))
         args.append(f"-DCMAKE_ASM_FLAGS={shlex.join(flags)}")

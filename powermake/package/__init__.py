@@ -547,7 +547,9 @@ def _find_lib_with_git(install_path: str, current_toolchain_prefix: str, package
             shutil.copytree(lib_installed_path, path)
 
     if len(libs) == 0:
-        return None
+        if len(non_match) == 0:
+            return None
+        raise PowerMakeRuntimeError(f"Unable to find any package named '{libname}' that meets the requirements.\nDid you mean '{'\' or \''.join(non_match)}'")
 
     return os.path.join(lib, libs[0]), includedir, builded_version
 

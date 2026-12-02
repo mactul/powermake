@@ -31,6 +31,8 @@ lib = powermake.package.find_lib(config, "ssl")
 config.add_lib(lib)
 ```
 
+Use the name as it appears in `lib{name}.so`, not the project's marketing name, so `ssl` or `crypto` not `OpenSSL`.
+
 <details>
 <summary>Full file sample</summary>
 

@@ -2408,6 +2408,8 @@ config.add_lib(lib)
 ```
 This already adds OpenSSL to your program
 
+Use the name as it appears in `lib{name}.so`, not the project's marketing name, so `ssl` or `crypto` not `OpenSSL`.
+
 Here is the description of the other optional arguments:
 
 - `install_dir`: By default PowerMake installs all downloaded packages into subfolders of `~/.powermake/installed_libs/`, but you can use another location if you want. Note that PowerMake will add lots of subfolders in this install folder.
