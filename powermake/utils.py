@@ -15,8 +15,11 @@
 
 import os
 import sys
+import io
+import atexit
 import hashlib
 import tempfile
+import threading
 import typing as T
 import __main__ as __makefile__
 
@@ -130,8 +133,8 @@ def get_folder_hash(folder_path: str) -> str:
         dirs.sort()
         for file in sorted(files):
             full_path = os.path.join(root, file)
-            
-            # Hash the relative path so moving the root folder doesn't change it, 
+
+            # Hash the relative path so moving the root folder doesn't change it,
             # but changing internal file names or structures does.
             rel_path = os.path.relpath(full_path, folder_path)
             hasher.update(rel_path.encode('utf-8'))
@@ -144,3 +147,47 @@ def get_folder_hash(folder_path: str) -> str:
                 continue  # Skip files that can't be read
 
     return hasher.hexdigest()
+
+
+def protect_stream(stream: T.TextIO) -> None:
+    """Keep stdout alive even if the consumer goes away (e.g. `| head -n2`)."""
+    if os.isatty(stream.fileno()):
+        return  # a terminal can't break like a pipe does
+
+    stream.flush()
+    real_fd = os.dup(stream.fileno())
+    read_fd, write_fd = os.pipe()
+    os.dup2(write_fd, stream.fileno())
+    os.close(write_fd)
+    if isinstance(stream, io.TextIOWrapper):
+        stream.reconfigure(line_buffering=True)
+
+    def pump() -> None:
+        consumer_alive = True
+        while True:
+            try:
+                chunk = os.read(read_fd, 65536)
+            except OSError:
+                break
+            if not chunk:
+                break  # EOF: every writer is gone
+            if consumer_alive:
+                try:
+                    view = memoryview(chunk)
+                    while view:
+                        view = view[os.write(real_fd, view):]
+                except OSError:  # EPIPE on Linux/macOS, often EINVAL on Windows
+                    consumer_alive = False  # keep draining, discard the data
+
+    thread = threading.Thread(target=pump, daemon=True)
+    thread.start()
+
+    def finish() -> None:
+        try:
+            stream.flush()
+        except OSError:
+            pass
+        os.dup2(real_fd, stream.fileno())  # drops our write end, so the pump sees EOF
+        thread.join(timeout=2)  # let it deliver the last bytes
+
+    atexit.register(finish)

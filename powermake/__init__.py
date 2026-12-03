@@ -15,6 +15,7 @@
 
 import os
 import re
+import sys
 import glob
 import json
 import shlex
@@ -28,7 +29,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from . import compilers, linkers, archivers, shared_linkers, zsh_completions, package
 from .config import Config
-from .utils import makedirs, get_folder_hash
+from .utils import makedirs, get_folder_hash, protect_stream
 from .tools import EnforcedFlag
 from .__version__ import __version__
 from . import utils, display, generation
@@ -80,6 +81,10 @@ if hasattr(__makefile__, '__file__'):
     if not os.path.samefile(_cwd, os.getcwd()):
         _use_absolute_path = True
         os.chdir(_cwd)
+
+
+protect_stream(sys.stdout)
+protect_stream(sys.stderr)
 
 
 def get_files(*patterns: str) -> T.Set[str]:
@@ -657,8 +662,7 @@ def create_android_keystore(config: Config, path: str, password: str, keysize: i
         print(warning_text('WARNING: Android keystore already exists, skipping'))
         return
 
-    print_info("Generating Android keystore", config.verbosity)
-    if subprocess.run([os.path.join(config.sdk_path, f"jdk/jdk-21.0.2/bin/keytool{'.exe' if config.host_is_windows() else ''}"), "-genkeypair", "-keystore", path, "-storepass", password, "-keypass", password, "-keyalg", "RSA", "-keysize", str(keysize), "-validity", str(days_of_validity), "-dname", f"CN={CN}"], env={**os.environ, **config.java_env}).returncode != 0:
+    if run_command(config, [os.path.join(config.sdk_path, f"jdk/jdk-21.0.2/bin/keytool{'.exe' if config.host_is_windows() else ''}"), "-genkeypair", "-keystore", path, "-storepass:env", "POWERMAKE_KS_PASSWORD", "-keypass:env", "POWERMAKE_KS_PASSWORD", "-keyalg", "RSA", "-keysize", str(keysize), "-validity", str(days_of_validity), "-dname", f"CN={CN}"], env={**os.environ, "POWERMAKE_KS_PASSWORD": password, **config.java_env}, custom_info_msg="Generating Android keystore") != 0:
         raise PowerMakeRuntimeError("Android keystore generation failed")
 
 

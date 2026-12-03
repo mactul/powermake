@@ -24,7 +24,7 @@ import argparse
 import subprocess
 import typing as T
 
-from . import generation
+from . import generation, run_command
 from .config import Config
 from .cache import get_cache_dir
 from .__version__ import __version__
@@ -152,8 +152,7 @@ def default_on_test(config: Config, args: T.List[str]) -> None:
         print("Nothing to run")
         return
     filepath, _ = max(candidate_files, key=lambda x:x[1])
-    print_debug_info([filepath, *args], config.verbosity)
-    if subprocess.run([filepath, *args]).returncode != 0:
+    if run_command(config, [filepath, *args]) != 0:
         raise PowerMakeRuntimeError(error_text(f"Unable to run the file {filepath}"))
 
 
