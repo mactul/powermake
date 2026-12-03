@@ -35,6 +35,7 @@ from .__version__ import __version__
 from . import utils, display, generation
 from .package import run_cmake, run_meson
 from .run_another import run_another_powermake
+from .error_hints import get_missing_toolchain_hint
 from .display import print_info, print_debug_info, warning_text
 from .exceptions import PowerMakeRuntimeError, PowerMakeValueError
 from .operation import Operation, needs_update, run_command, run_command_get_output, run_command_if_needed, CompilationStopper
@@ -228,7 +229,7 @@ def compile_files(config: Config, files: T.Union[T.Set[str], T.List[str]], force
 
         if file.endswith(".c"):
             if config.c_compiler is None:
-                raise PowerMakeRuntimeError(display.error_text("No C compiler has been specified and the default config didn't find any"))
+                raise PowerMakeRuntimeError(display.error_text(f"No C compiler has been specified and the default config didn't find any.{get_missing_toolchain_hint(config)}"))
             if c_args is None:
                 c_args = config.c_compiler.format_args(config.defines, config.additional_includedirs, config.c_flags)
             output_file += config.c_compiler.obj_extension
@@ -240,7 +241,7 @@ def compile_files(config: Config, files: T.Union[T.Set[str], T.List[str]], force
                 clangd_command = config.c_compiler.basic_compile_command(output_file, file, clangd_c_args)
         elif file.endswith((".cpp", ".cc", ".C")):
             if config.cpp_compiler is None:
-                raise PowerMakeRuntimeError(display.error_text("No C++ compiler has been specified and the default config didn't find any"))
+                raise PowerMakeRuntimeError(display.error_text(f"No C++ compiler has been specified and the default config didn't find any.{get_missing_toolchain_hint(config)}"))
             if cpp_args is None:
                 cpp_args = config.cpp_compiler.format_args(config.defines, config.additional_includedirs, config.cpp_flags)
             output_file += config.cpp_compiler.obj_extension
@@ -252,7 +253,7 @@ def compile_files(config: Config, files: T.Union[T.Set[str], T.List[str]], force
                 clangd_command = config.cpp_compiler.basic_compile_command(output_file, file, clangd_cpp_args)
         elif file.endswith((".s", ".S")):
             if config.as_compiler is None:
-                raise PowerMakeRuntimeError(display.error_text("No AS compiler has been specified and the default config didn't find any"))
+                raise PowerMakeRuntimeError(display.error_text(f"No AS compiler has been specified and the default config didn't find any.{get_missing_toolchain_hint(config)}"))
             if as_args is None:
                 as_args = config.as_compiler.format_args(config.defines, config.additional_includedirs, config.as_flags)
             output_file += config.as_compiler.obj_extension
@@ -260,7 +261,7 @@ def compile_files(config: Config, files: T.Union[T.Set[str], T.List[str]], force
             tool = "AS"
         elif file.endswith(".asm"):
             if config.asm_compiler is None:
-                raise PowerMakeRuntimeError(display.error_text("No ASM compiler has been specified and the default config didn't find any"))
+                raise PowerMakeRuntimeError(display.error_text(f"No ASM compiler has been specified and the default config didn't find any.{get_missing_toolchain_hint(config)}"))
             if asm_args is None:
                 asm_args = config.asm_compiler.format_args(config.defines, config.additional_includedirs, config.asm_flags)
             output_file += config.asm_compiler.obj_extension
@@ -268,7 +269,7 @@ def compile_files(config: Config, files: T.Union[T.Set[str], T.List[str]], force
             tool = "ASM"
         elif file.endswith(".rc"):
             if config.rc_compiler is None:
-                raise PowerMakeRuntimeError(display.error_text("No RC compiler has been specified and the default config didn't find any"))
+                raise PowerMakeRuntimeError(display.error_text(f"No RC compiler has been specified and the default config didn't find any.{get_missing_toolchain_hint(config)}"))
             if rc_args is None:
                 rc_args = config.rc_compiler.format_args(config.defines, config.additional_includedirs, config.rc_flags)
             output_file += config.rc_compiler.obj_extension
@@ -339,7 +340,7 @@ def archive_files(config: Config, object_files: T.Iterable[str], archive_name: T
             archive_name = "lib" + config.target_name
 
     if config.archiver is None:
-        raise PowerMakeRuntimeError(display.error_text("No archiver has been specified and the default config didn't find any"))
+        raise PowerMakeRuntimeError(display.error_text(f"No archiver has been specified and the default config didn't find any.{get_missing_toolchain_hint(config)}"))
     output_file = os.path.join(config.lib_build_directory, archive_name + config.archiver.static_lib_extension)
     makedirs(os.path.dirname(output_file), exist_ok=True)
 
@@ -398,7 +399,7 @@ def link_files(config: Config, object_files: T.Iterable[str], archives: T.List[s
             executable_name += ".html"
 
     if config.linker is None:
-        raise PowerMakeRuntimeError(display.error_text("No linker has been specified and the default config didn't find any"))
+        raise PowerMakeRuntimeError(display.error_text(f"No linker has been specified and the default config didn't find any.{get_missing_toolchain_hint(config)}"))
     extension = ""
     if config.target_is_windows():
         extension = ".exe"
@@ -488,7 +489,7 @@ def link_shared_lib(config: Config, object_files: T.Iterable[str], archives: T.L
             lib_name = "lib" + config.target_name
 
     if config.shared_linker is None:
-        raise PowerMakeRuntimeError(display.error_text("No shared linker has been specified and the default config didn't find any"))
+        raise PowerMakeRuntimeError(display.error_text(f"No shared linker has been specified and the default config didn't find any.{get_missing_toolchain_hint(config)}"))
     output_file = os.path.join(config.lib_build_directory, lib_name + config.shared_linker.shared_lib_extension)
     makedirs(os.path.dirname(output_file), exist_ok=True)
     args = config.shared_linker.format_args(shared_libs=config.shared_libs, flags=config.shared_linker_flags)

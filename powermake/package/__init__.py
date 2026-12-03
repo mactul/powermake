@@ -37,6 +37,7 @@ from ..linkers import LinkerEmscripten
 from ..exceptions import PowerMakeRuntimeError
 from ..architecture import split_toolchain_prefix
 from ..display import print_info, print_debug_info
+from ..error_hints import get_missing_toolchain_hint
 from ..version_parser import Version, parse_version, remove_version_frills, PreType
 from ..cache import get_cache_dir, load_cache_from_file, check_cache_controls, cache_controls_array, store_cache_to_file
 
@@ -328,7 +329,7 @@ def create_main_object(config: Config) -> T.Tuple[tempfile.TemporaryDirectory[st
         flags = config.cpp_flags
 
     if compiler is None:
-        raise PowerMakeRuntimeError("No C or C++ compiler were found, we need one to check a lib compatibility")
+        raise PowerMakeRuntimeError(f"No C or C++ compiler were found, we need one to check a lib compatibility.{get_missing_toolchain_hint(config)}")
 
     temp_dir = tempfile.TemporaryDirectory("_powermake_test_link")
     with open(os.path.join(temp_dir.name, "main.c"), "w") as empty_main:
@@ -342,7 +343,7 @@ def create_main_object(config: Config) -> T.Tuple[tempfile.TemporaryDirectory[st
 
 def check_linker_compat(config: Config, tempdir_name: str, main_object_path: str, libpath: str) -> bool:
     if config.linker is None:
-        raise PowerMakeRuntimeError("No linker was found, we need one to check a lib compatibility")
+        raise PowerMakeRuntimeError(f"No linker was found, we need one to check a lib compatibility.{get_missing_toolchain_hint(config)}")
     cmd = config.linker.basic_link_command(os.path.join(tempdir_name, "main"), [main_object_path, libpath], args=config.linker.format_args([], config.ld_flags))
     return subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
 
@@ -609,7 +610,7 @@ def _find_lib(cache: T.Dict[str, T.Any], config: Config, libname: str, install_d
                     return (cache_modified, filepath, include, None, True)
 
     if config.linker is None:
-        raise PowerMakeRuntimeError("No linker was found, we need one to check a lib compatibility")
+        raise PowerMakeRuntimeError(f"No linker was found, we need one to check a lib compatibility.{get_missing_toolchain_hint(config)}")
 
     if not disable_system_packages:
         for entry in cache["system"]:
@@ -665,9 +666,11 @@ def _find_lib(cache: T.Dict[str, T.Any], config: Config, libname: str, install_d
             lib_dir = os.path.join(install_path, version[0], "lib")
             if not os.path.exists(lib_dir):
                 continue
-            libs, _ = search_lib(lib_dir, libname, get_non_match=False, ext_pref_order=ext_pref_order)
+            libs, non_match = search_lib(lib_dir, libname, get_non_match=True, ext_pref_order=ext_pref_order)
             if len(libs) == 0:
-                raise PowerMakeRuntimeError(f"A folder was found with the good version ({lib_dir}), but no lib in the format you asked for was found")
+                if len(non_match) > 0:
+                    raise PowerMakeRuntimeError(f"Unable to find any package named '{libname}' that meets the requirements.\nDid you mean '{'\' or \''.join(non_match)}' ? These can be found in {lib_dir}")
+                raise PowerMakeRuntimeError(f"A folder was found with the good version ({lib_dir}), but no lib with the extension you asked for was found")
             include = os.path.join(install_path, version[0], "include")
             for lib in libs:
                 libpath = os.path.join(lib_dir, lib)
