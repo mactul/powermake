@@ -858,6 +858,9 @@ class Config:
         if self.shared_linker is not None and not self.shared_linker.is_available():
             self.shared_linker = None
 
+        if self.shared_linker is not None and self.target_is_macos():
+            self.shared_linker.shared_lib_extension = ".dylib"
+
         if self.asm_compiler is not None:
             self.asm_compiler.reload()
             if not self.asm_compiler.is_available():

@@ -75,7 +75,7 @@ _powermake_flags_to_msvc_flags: T.Dict[T.Union[str, T.Tuple[str, ...]], T.List[T
 
 class SharedLinkerMSVC(SharedLinker):
     type: T.ClassVar = "msvc"
-    shared_lib_extension: T.ClassVar = ".dll"
+    shared_lib_extension = ".dll"
 
     def __init__(self, path: str = "link") -> None:
         super().__init__(path, _powermake_flags_to_msvc_flags)

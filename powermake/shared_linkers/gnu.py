@@ -24,7 +24,7 @@ from ..linkers.gnu import _powermake_flags_to_ld_flags
 
 class SharedLinkerGNU(SharedLinker):
     type: T.ClassVar = "gnu"
-    shared_lib_extension: T.ClassVar = ".so"
+    shared_lib_extension = ".so"
 
     def __init__(self, path: T.Union[str, T.List[str]] = "c++", translation_dict: T.Union[T.Dict[T.Union[str, T.Tuple[str, ...]], T.List[T.Union[str, T.Tuple[str, ...]]]], None] = None):
         super().__init__(path, translation_dict)
@@ -99,7 +99,7 @@ class SharedLinkerEmscriptenPlusPlus(SharedLinkerGNU):
 
 class SharedLinkerMinGW(SharedLinkerGNU):
     type: T.ClassVar = "mingw"
-    shared_lib_extension: T.ClassVar = ".dll"
+    shared_lib_extension = ".dll"
 
     # We need the .exe so there is no way under Linux to ask mingw and end up with gcc
     def __init__(self, path: T.Union[str, T.List[str]] = ["x86_64-w64-mingw32-gcc", "gcc.exe"]):
@@ -129,7 +129,7 @@ class SharedLinkerMinGWPlusPlus(SharedLinkerMinGW):
 
 class SharedLinkerMinGWLD(SharedLinkerLD):
     type: T.ClassVar = "mingw-ld"
-    shared_lib_extension: T.ClassVar = ".dll"
+    shared_lib_extension = ".dll"
 
     # We need the .exe so there is no way under Linux to ask mingw and end up with gcc
     def __init__(self, path: T.Union[str, T.List[str]] = ["x86_64-w64-mingw32-ld", "ld.exe"]):

@@ -536,7 +536,7 @@ def link_android_apk(config: Config, object_files: T.Iterable[str], java_files: 
 
     if executable_name is None:
         executable_name = config.target_name
-    
+
     output_file = os.path.join(config.exe_build_directory, executable_name + ".apk")
 
     archives = list(archives)  # It shouldn't be an iterable, but it's easy to get confused,
