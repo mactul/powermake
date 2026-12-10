@@ -46,9 +46,6 @@ jobs:
           - host_os: macos-latest
             target_os: macos
             target_arch: arm64
-          - host_os: macos-26-intel
-            target_os: macos
-            target_arch: x64
 
           # --- arch-only cross-compiles (same OS as host, just need --arch) ---
           # 32-bit x86 on an x64 Linux host, via gcc-multilib
@@ -65,9 +62,6 @@ jobs:
           # - host_os: macos-latest
           #   target_os: macos
           #   target_arch: x64
-          # - host_os: macos-26-intel
-          #   target_os: macos
-          #   target_arch: arm64
 
           # --- true cross-OS builds (need --os) ---
           # Windows via mingw-w64, from an x64 Linux host
@@ -81,6 +75,21 @@ jobs:
             cross_os: true
 
           - host_os: ubuntu-latest
+            target_os: android
+            target_arch: arm64
+            cross_os: true
+
+          - host_os: ubuntu-latest
+            target_os: android
+            target_arch: arm32
+            cross_os: true
+
+          - host_os: windows-latest
+            target_os: android
+            target_arch: arm64
+            cross_os: true
+
+          - host_os: macos-latest
             target_os: android
             target_arch: arm64
             cross_os: true
@@ -139,7 +148,7 @@ jobs:
           libpipewire-0.3-dev:i386 libwayland-dev:i386 libdecor-0-dev:i386 libxinerama-dev:i386
 
       - name: Install build deps (ubuntu)
-        if: matrix.host_os == 'ubuntu-latest' && matrix.target_arch != 'arm64' || matrix.host_os == 'ubuntu-24.04-arm' || matrix.target_os == 'android'
+        if: matrix.host_os == 'ubuntu-latest' && matrix.target_arch != 'arm64' || matrix.host_os == 'ubuntu-24.04-arm'
         run: |
           sudo apt-get install -y meson cmake autoconf automake nasm emscripten ninja-build gnome-desktop-testing libasound2-dev \
           libaudio-dev libfribidi-dev libjack-dev libsndio-dev libx11-dev libxext-dev \
@@ -147,6 +156,11 @@ jobs:
           libxkbcommon-dev libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev \
           libegl1-mesa-dev libdbus-1-dev libudev-dev libthai-dev libusb-1.0-0-dev \
           libpipewire-0.3-dev libwayland-dev libdecor-0-dev liburing-dev libxinerama-dev
+      
+      - name: Install build deps (ubuntu for Android)
+        if: matrix.host_os == 'ubuntu-latest' && matrix.target_os == 'android'
+        run: |
+          sudo apt-get install -y meson cmake autoconf nasm ninja-build
 
       - name: Install build deps (ubuntu cross arm64)
         if: matrix.host_os == 'ubuntu-latest' && matrix.target_arch == 'arm64' && matrix.target_os != 'android'
@@ -176,7 +190,7 @@ jobs:
 
 
       - name: Install build deps (macos)
-        if: matrix.host_os == 'macos-latest' || matrix.host_os == 'macos-26-intel'
+        if: matrix.host_os == 'macos-latest'
         run: |
           brew install nasm autoconf automake libtool meson
 
@@ -205,7 +219,7 @@ jobs:
           EM_CACHE: ${{ runner.temp }}/emscripten_cache
           EM_FROZEN_CACHE: "0"
         run: >-
-          python tests/compile_all_libs/makefile.py -rv ${{ matrix.host_os == 'windows-latest' && '-l windows_config.json' || '' }}
+          python tests/compile_all_libs/makefile.py -rv ${{ matrix.host_os == 'windows-latest' && matrix.target_os == 'windows' && '-l windows_config.json' || '' }}
           --arch ${{ matrix.target_arch }} ${{ matrix.cross_os && format('--os {0}', matrix.target_os) || '' }}
           --pkg-install-noconfirm
 
