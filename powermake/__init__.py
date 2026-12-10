@@ -33,7 +33,7 @@ from .utils import makedirs, get_folder_hash, protect_stream
 from .tools import EnforcedFlag
 from .__version__ import __version__
 from . import utils, display, generation
-from .package import run_cmake, run_meson
+from .package import run_cmake, run_meson, get_windows_dll_from_lib
 from .run_another import run_another_powermake
 from .error_hints import get_missing_toolchain_hint
 from .display import print_info, print_debug_info, warning_text
@@ -427,16 +427,14 @@ def link_files(config: Config, object_files: T.Iterable[str], archives: T.List[s
             continue
         if not lib.is_system or config.target_is_windows():
             if lib.lib_file.endswith(".dll.a") or lib.lib_file.endswith(".lib"):
-                dll_name = lib.soname or os.path.basename(lib.lib_file[:-2] if lib.lib_file.endswith(".dll.a") else (lib.lib_file[:-3] + "dll"))
-                dll_path = os.path.join(os.path.dirname(lib.lib_file), dll_name)
-                alternative_dll_path = os.path.join(os.path.dirname(lib.lib_file), "../bin", dll_name)
-                if os.path.exists(dll_path):
-                    shutil.copy2(dll_path, os.path.join(output_dir, dll_name))
-                elif os.path.exists(alternative_dll_path):
-                    shutil.copy2(alternative_dll_path, os.path.join(output_dir, dll_name))
+                dll_path = get_windows_dll_from_lib(lib.lib_file, lib.soname)
+                if dll_path is not None and os.path.exists(dll_path):
+                    out = os.path.join(output_dir, os.path.basename(dll_path))
+                    print_debug_info(f"Copying {lib.lib_file} into {out}", verbosity=config.verbosity)
+                    shutil.copy2(dll_path, out)
             elif not lib.lib_file.endswith(".a"):
                 out = os.path.join(output_dir, lib.soname or os.path.basename(lib.lib_file))
-                print("Copying", lib.lib_file, "into", out)
+                print_debug_info(f"Copying {lib.lib_file} into {out}", verbosity=config.verbosity)
                 shutil.copy2(lib.lib_file, out)
         if lib.lib_file.endswith(".a"):
             if lib.lib_file not in archives:

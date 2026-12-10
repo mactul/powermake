@@ -23,6 +23,7 @@ def on_build(config: powermake.Config):
     libs.append(("json-c", "json-c"))
     libs.append(("freetype", "freetype"))
     libs.append(("harfbuzz", "harfbuzz"))
+    libs.append(("lua", "lua"))
 
     if not config.target_is_windows() or config.target_is_mingw():
         libs.remove(("curl_imp", "curl"))

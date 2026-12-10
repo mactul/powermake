@@ -88,6 +88,37 @@ def linux_escalate_command(command: T.List[str], pref: T.Union[None, T.List[str]
         return [*_privilege_escalator, shlex.join(command)]
     return [*_privilege_escalator, *command]
 
+def get_windows_dll_from_lib(lib_path: str, soname: T.Union[str, None]) -> T.Union[str, None]:
+    if lib_path.endswith(".dll"):
+        return lib_path
+
+    if lib_path.endswith(".dll.a") or lib_path.endswith(".lib"):
+        dll_name = soname or os.path.basename(lib_path[:-2] if lib_path.endswith(".dll.a") else (lib_path[:-3] + "dll"))
+        dll_path = os.path.join(os.path.dirname(lib_path), dll_name)
+        if os.path.exists(dll_path):
+            return dll_path
+        dll_path = os.path.join(os.path.dirname(lib_path), "../bin", dll_name)
+        if os.path.exists(dll_path):
+            return dll_path
+    return None
+
+def mingw_get_dll_dependencies(config: Config, lib_path: str) -> T.List[str]:
+    if config.linker is None:
+        return []
+
+    objdump_path = (split_toolchain_prefix(config.linker.path)[0] or os.path.dirname(config.linker.path)) + "objdump"
+
+    dependencies: T.List[str] = []
+    try:
+        lines = subprocess.check_output([objdump_path, "-p", lib_path], encoding="utf-8", stderr=subprocess.DEVNULL).splitlines()
+        for line in lines:
+            if "DLL Name: " in line:
+                dependencies.append(line[line.find("DLL Name: ")+len("DLL Name: "):].strip())
+    except (subprocess.CalledProcessError, OSError):
+        return []
+    return dependencies
+
+
 def get_macos_soname(config: Config, lib_path: str) -> T.Union[str, None]:
     if config.linker is None:
         return None
@@ -780,5 +811,17 @@ def find_lib(config: Config, libname: str, *, install_dir: str = "~/.powermake/i
             for d in dependencies_map[libname]:
                 dependencies.append(find_lib(config, d, install_dir=install_dir))
 
+    soname = get_soname(config, lib)
 
-    return Lib(includedir=include, lib_file=lib, version=version, soname=get_soname(config, lib), is_system=is_system, dependencies=dependencies)
+    if config.target_is_mingw():
+        # On MinGW we may have some DLL to export (winpthread, libssp, etc...)
+        dll_path = get_windows_dll_from_lib(lib, soname)
+        if dll_path is not None:
+            for d in mingw_get_dll_dependencies(config, dll_path):
+                if d == "libssp-0.dll":
+                    dependencies.append(find_lib(config, "ssp", install_dir=install_dir))
+                elif d == "libwinpthread-1.dll":
+                    dependencies.append(find_lib(config, "winpthread", install_dir=install_dir))
+
+
+    return Lib(includedir=include, lib_file=lib, version=version, soname=soname, is_system=is_system, dependencies=dependencies)
