@@ -33,6 +33,8 @@ class SharedLinkerGNU(SharedLinker):
         return ["-l" + lib for lib in shared_libs] + self.translate_flags(flags)
 
     def basic_link_command(self, outputfile: str, objectfiles: T.Iterable[str], archives: T.List[str] = [], args: T.List[str] = []) -> T.List[str]:
+        if self.shared_lib_extension == ".dylib":
+            return [self.path, "-dynamiclib", "-o", outputfile, "-install_name", f"@rpath/{os.path.basename(outputfile)}", *objectfiles, *archives, *args]
         return [self.path, "-shared", "-o", outputfile, *objectfiles, *archives, *args]
 
     def check_if_arg_exists(self, arg: T.Union[str, T.Tuple[str, ...]]) -> bool:
