@@ -67,7 +67,7 @@ def _lib_to_emcc_port(libname: str, pthread: bool = False, sjlj: T.Union[T.Liter
 
 
 
-def has_pthread(flags: list[str]) -> bool:
+def has_pthread(flags: T.List[str]) -> bool:
     enabled = False
     for i, f in enumerate(flags):
         if f == "-s" and i + 1 < len(flags):
@@ -78,7 +78,7 @@ def has_pthread(flags: list[str]) -> bool:
             enabled = False
     return enabled
 
-def sjlj_mode(flags: list[str]) -> T.Union[T.Literal["emscripten", "wasm"], None]:
+def sjlj_mode(flags: T.List[str]) -> T.Union[T.Literal["emscripten", "wasm"], None]:
     """Returns "emscripten" (JS-based), "wasm" (Wasm EH-based) or None (no setjmp/longjmp support)."""
     setting = ""
     for i, f in enumerate(flags):

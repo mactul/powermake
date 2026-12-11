@@ -581,7 +581,8 @@ def _find_lib_with_git(install_path: str, current_toolchain_prefix: str, package
     if len(libs) == 0:
         if len(non_match) == 0:
             return None
-        raise PowerMakeRuntimeError(f"Unable to find any package named '{libname}' that meets the requirements.\nDid you mean '{'\' or \''.join(non_match)}'")
+        suggestions = '\' or \''.join(non_match)
+        raise PowerMakeRuntimeError(f"Unable to find any package named '{libname}' that meets the requirements.\nDid you mean '{suggestions}'")
 
     return os.path.join(lib, libs[0]), includedir, builded_version
 
@@ -700,7 +701,8 @@ def _find_lib(cache: T.Dict[str, T.Any], config: Config, libname: str, install_d
             libs, non_match = search_lib(lib_dir, libname, get_non_match=True, ext_pref_order=ext_pref_order)
             if len(libs) == 0:
                 if len(non_match) > 0:
-                    raise PowerMakeRuntimeError(f"Unable to find any package named '{libname}' that meets the requirements.\nDid you mean '{'\' or \''.join(non_match)}' ? These can be found in {lib_dir}")
+                    suggestions = '\' or \''.join(non_match)
+                    raise PowerMakeRuntimeError(f"Unable to find any package named '{libname}' that meets the requirements.\nDid you mean '{suggestions}' ? These can be found in {lib_dir}")
                 raise PowerMakeRuntimeError(f"A folder was found with the good version ({lib_dir}), but no lib with the extension you asked for was found")
             include = os.path.join(install_path, version[0], "include")
             for lib in libs:
