@@ -106,7 +106,7 @@ def mingw_get_dll_dependencies(config: Config, lib_path: str) -> T.List[str]:
     if config.linker is None:
         return []
 
-    objdump_path = (split_toolchain_prefix(config.linker.path)[0] or os.path.dirname(config.linker.path)) + "objdump"
+    objdump_path = (split_toolchain_prefix(config.linker.path)[0] or (os.path.dirname(config.linker.path) + "/")) + "objdump"
 
     dependencies: T.List[str] = []
     try:
@@ -123,7 +123,7 @@ def get_macos_soname(config: Config, lib_path: str) -> T.Union[str, None]:
     if config.linker is None:
         return None
     
-    objdump_path = (split_toolchain_prefix(config.linker.path)[0] or os.path.dirname(config.linker.path)) + "otool"
+    objdump_path = (split_toolchain_prefix(config.linker.path)[0] or (os.path.dirname(config.linker.path) + "/")) + "otool"
 
     try:
         lines = subprocess.check_output([objdump_path, "-D", lib_path], encoding="utf-8", stderr=subprocess.DEVNULL).splitlines()
@@ -174,7 +174,7 @@ def get_soname(config: Config, lib_path: str) -> T.Union[str, None]:
     if config.linker is None:
         return None
 
-    objdump_path = (split_toolchain_prefix(config.linker.path)[0] or os.path.dirname(config.linker.path)) + "objdump"
+    objdump_path = (split_toolchain_prefix(config.linker.path)[0] or (os.path.dirname(config.linker.path) + "/")) + "objdump"
 
     try:
         lines = subprocess.check_output([objdump_path, "-p", lib_path], encoding="utf-8", stderr=subprocess.DEVNULL).splitlines()
