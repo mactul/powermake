@@ -201,6 +201,7 @@ class ArgumentParser(argparse.ArgumentParser):
         self.add_argument("--arch", metavar="ARCHITECTURE", help="Set the target architecture, overwrite the config", default=None)
         self.add_argument("--add-flag", metavar='FLAG', help="Add a compiler/linker flag like if it was added with config.add_flags for this compilation. Beware, if your flag starts with -, like -Wall, you must write --add-flag='-Wall'. This option can be supplied multiple times to add multiple flags. Flags added this way can be propagated to children makefile with powermake.run_another_powermake.", action="append", default=[])
         self.add_argument("--retransmit-colors", help="Let all ANSI color codes intact, even if not in a terminal. This option is especially useful in the configuration of an IDE.", action="store_true")
+        self.add_argument("--force-full-git-progress", help="Use full git process, even if the terminal doesn't support \\r bytes.", action="store_true")
         self.add_argument("--delete-cache", help="Delete the cache, use this if PowerMake act weirdly", action="store_true")
         self.add_argument("--generate-vscode", nargs='?', metavar="VSCODE_FOLDER_PATH", help="Generate a launch.json and a tasks.json for visual studio code.", default=False)
         self.add_argument("--always-overwrite", help="Remove all prompts asking if a file must be overwritten", action="store_true")

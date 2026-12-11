@@ -15,6 +15,7 @@
 
 import os
 import re
+import sys
 import shutil
 import tempfile
 import subprocess
@@ -22,10 +23,10 @@ import typing as T
 from dataclasses import dataclass
 
 from ..config import Config
-from ..operation import run_command
+from ..operation import run_command, _run_command_yield_output
 from ..run_another import run_another_powermake
 from ..exceptions import PowerMakeRuntimeError
-from ..utils import makedirs, join_absolute_paths
+from ..utils import makedirs, join_absolute_paths, print_bytes
 from ..version_parser import Version, parse_version, remove_version_frills
 
 
@@ -39,6 +40,20 @@ class _RepoInfo:
     tags_to_exclude: T.Tuple[str, ...]
     additional_cmdline: T.Tuple[str, ...]
     static_flags: T.Tuple[str, ...]
+
+
+def run_command_git(config: Config, cmd: T.List[str]) -> int:
+    if config._args_parsed.force_full_git_progress or sys.stdout.isatty():
+        return run_command(config, cmd)
+    generator = _run_command_yield_output(config, cmd)
+
+    ret: int = 0
+    for buffer in generator:
+        if isinstance(buffer, bytes) and buffer.endswith(b'\n'):
+            print_bytes(buffer)
+        elif isinstance(buffer, int):
+            ret = buffer
+    return ret
 
 
 class GitRepo:
@@ -103,12 +118,12 @@ class GitRepo:
         else:
             cmd = ["git", "clone", "--progress", "--recursive", "--depth=1", "--branch", tag, "--single-branch", self.code_git_url, temp_dir.name]
 
-        if run_command(config, cmd) != 0:
+        if run_command_git(config, cmd) != 0:
             raise PowerMakeRuntimeError(f"Unable to connect to the git repository: {self.code_git_url}")
 
         if self.makefile_git_url is not None and self.src_makefile_path is not None:
             makefile_temp_dir = tempfile.TemporaryDirectory("_powermake_makefile_repo")
-            if run_command(config, ["git", "clone", "--progress", "--recursive", "--depth=1", "--single-branch", self.makefile_git_url, makefile_temp_dir.name]) != 0:
+            if run_command_git(config, ["git", "clone", "--progress", "--recursive", "--depth=1", "--single-branch", self.makefile_git_url, makefile_temp_dir.name]) != 0:
                 raise PowerMakeRuntimeError(f"Unable to connect to the git repository: {self.makefile_git_url}")
             self.src_makefile_path = os.path.join(makefile_temp_dir.name, self.src_makefile_path)
 
