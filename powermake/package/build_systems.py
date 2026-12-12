@@ -52,8 +52,9 @@ def _set_pkg_environment(config: Config, dependencies: T.List[Lib]) -> T.Tuple[T
     prefix_paths: T.List[str] = []
     for dep in dependencies:
         lib_dir = os.path.dirname(dep.lib_file)
-        if lib_dir.endswith(("lib", "lib/")):
-            path = os.path.realpath(os.path.join(lib_dir, ".."))
+        include_dir = find_closest_include_dir(lib_dir)
+        if include_dir is not None:
+            path = os.path.realpath(os.path.join(include_dir, ".."))
             if path not in prefix_paths:
                 prefix_paths.append(path)
 
@@ -171,20 +172,23 @@ def run_cmake(config: Config, path: str, *additional_args: str, prefer_static: b
         flags = config.c_compiler.translate_flags(["-Wno-error=stringop-overflow", "-Wno-error=unused-command-line-argument"], silent_translation=True)
         if config.target_simplified_architecture == "x86":
             flags.extend(config.c_compiler.translate_flags(["-m32", "-msse2"]))
-        args.append(f"-DCMAKE_C_FLAGS={shlex.join(flags)}")
+        if len(flags) > 0:
+            args.append(f"-DCMAKE_C_FLAGS={shlex.join(flags)}")
     if config.cpp_compiler is not None:
         args.append(f"-DCMAKE_CXX_COMPILER={config.cpp_compiler.path}")
         flags = config.cpp_compiler.translate_flags(["-Wno-error=stringop-overflow", "-Wno-error=unused-command-line-argument"], silent_translation=True)
         if config.target_simplified_architecture == "x86":
             flags.extend(config.cpp_compiler.translate_flags(["-m32", "-msse2"]))
-        args.append(f"-DCMAKE_CXX_FLAGS={shlex.join(flags)}")
+        if len(flags) > 0:
+            args.append(f"-DCMAKE_CXX_FLAGS={shlex.join(flags)}")
 
     if config.as_compiler is not None and (not config.target_is_windows() or config.target_is_mingw()):
         args.append(f"-DCMAKE_ASM_COMPILER={config.as_compiler.path}")
         flags = config.as_compiler.translate_flags(["-Wno-error=stringop-overflow", "-Wno-error=unused-command-line-argument"], silent_translation=True)
         if config.target_simplified_architecture == "x86":
             flags.extend(config.as_compiler.translate_flags(["-m32", "-msse2"]))
-        args.append(f"-DCMAKE_ASM_FLAGS={shlex.join(flags)}")
+        if len(flags) > 0:
+            args.append(f"-DCMAKE_ASM_FLAGS={shlex.join(flags)}")
 
     nasm = compilers.CompilerNASM()
     if nasm.is_available():
@@ -245,12 +249,19 @@ def run_cmake(config: Config, path: str, *additional_args: str, prefer_static: b
             f"-DCMAKE_FIND_ROOT_PATH={prefix_path_str}",
             "-DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ONLY",
         ])
-        if config.target_is_android():
+        if config.target_operating_system == config.host_operating_system and config.target_simplified_architecture == config.host_simplified_architecture:
+            # Native build
+            args.extend([
+                "-DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=NEVER",
+                "-DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=NEVER",
+            ])
+        else:
             args.extend([
                 "-DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY",
                 "-DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY",
             ])
 
+        if config.target_is_android():
             args.extend([
                 f"-DCMAKE_TOOLCHAIN_FILE={os.path.join(config.sdk_path, 'ndk/27.3.13750724/build/cmake/android.toolchain.cmake')}",
                 "-DANDROID_PLATFORM=24"
@@ -264,21 +275,11 @@ def run_cmake(config: Config, path: str, *additional_args: str, prefer_static: b
             if config.target_simplified_architecture in android_abis:
                 args.append(f"-DANDROID_ABI={android_abis[config.target_simplified_architecture]}")
         elif config.c_compiler is not None and config.c_compiler.path.endswith("emcc"):
-            args.extend([
-                "-DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY",
-                "-DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY",
-            ])
-
             toolchain_path = os.path.join(os.path.dirname(os.path.realpath(config.c_compiler.path)), "cmake/Modules/Platform/Emscripten.cmake")
 
             args.append(f"-DCMAKE_TOOLCHAIN_FILE={toolchain_path}")
             node_js = shutil.which('node') or shutil.which('nodejs') or 'node'
             args.append(f'-DCMAKE_CROSSCOMPILING_EMULATOR={node_js}')
-        else:
-            args.extend([
-                "-DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=NEVER",
-                "-DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=NEVER",
-            ])
 
     cumulative_flags = {
         "-DCMAKE_C_FLAGS=": ' ',
