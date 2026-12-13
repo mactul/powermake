@@ -453,14 +453,19 @@ class Config:
 
         self.exported_headers: T.List[T.Tuple[str, T.Union[str, None]]] = []
 
-        c_compiler_primer: ToolPrimer = ToolPrimer("c_compiler", "CC", GenericCompiler, get_all_c_compiler_types, verbosity)
-        cpp_compiler_primer: ToolPrimer = ToolPrimer("cpp_compiler", "CXX", GenericCompiler, get_all_cpp_compiler_types, verbosity)
-        as_compiler_primer: ToolPrimer = ToolPrimer("as_compiler", "AS", GenericCompiler, get_all_as_compiler_types, verbosity)
-        asm_compiler_primer: ToolPrimer = ToolPrimer("asm_compiler", "ASM", GenericCompiler, get_all_asm_compiler_types, verbosity)
-        rc_compiler_primer: ToolPrimer = ToolPrimer("rc_compiler", "RC", GenericCompiler, get_all_rc_compiler_types, verbosity)
-        archiver_primer: ToolPrimer = ToolPrimer("archiver", "AR", GenericArchiver, get_all_archiver_types, verbosity)
-        linker_primer: ToolPrimer = ToolPrimer("linker", "LD", GenericLinker, get_all_linker_types, verbosity)
-        shared_linker_primer: ToolPrimer = ToolPrimer("shared_linker", "SHLD", GenericSharedLinker, get_all_shared_linker_types, verbosity)
+        if args_parsed.get_compilation_metadata:
+            # We are in a child PowerMake, we don't want to print "Using CC..."
+            primer_verbosity = 0
+        else:
+            primer_verbosity = verbosity
+        c_compiler_primer: ToolPrimer = ToolPrimer("c_compiler", "CC", GenericCompiler, get_all_c_compiler_types, primer_verbosity)
+        cpp_compiler_primer: ToolPrimer = ToolPrimer("cpp_compiler", "CXX", GenericCompiler, get_all_cpp_compiler_types, primer_verbosity)
+        as_compiler_primer: ToolPrimer = ToolPrimer("as_compiler", "AS", GenericCompiler, get_all_as_compiler_types, primer_verbosity)
+        asm_compiler_primer: ToolPrimer = ToolPrimer("asm_compiler", "ASM", GenericCompiler, get_all_asm_compiler_types, primer_verbosity)
+        rc_compiler_primer: ToolPrimer = ToolPrimer("rc_compiler", "RC", GenericCompiler, get_all_rc_compiler_types, primer_verbosity)
+        archiver_primer: ToolPrimer = ToolPrimer("archiver", "AR", GenericArchiver, get_all_archiver_types, primer_verbosity)
+        linker_primer: ToolPrimer = ToolPrimer("linker", "LD", GenericLinker, get_all_linker_types, primer_verbosity)
+        shared_linker_primer: ToolPrimer = ToolPrimer("shared_linker", "SHLD", GenericSharedLinker, get_all_shared_linker_types, primer_verbosity)
 
         primers_dict = {
             "c_compiler": c_compiler_primer,
