@@ -260,3 +260,12 @@ class DefaultGitRepos(GitRepo):
                 return None
             return parse_version(range[1])
         return None
+
+    def set_external_powermake_makefile(self, powermake_makefile_path: str, git_url: T.Union[str, None]) -> None:
+        raise PowerMakeRuntimeError("DefaultGitRepos is internal and shouldn't be modified, use GitRepos")
+
+    def set_tags_to_exclude(self, *regex: str) -> None:
+        raise PowerMakeRuntimeError("DefaultGitRepos is internal and shouldn't be modified, use GitRepos")
+
+    def set_additional_cmdline(self, *args: str) -> None:
+        raise PowerMakeRuntimeError("DefaultGitRepos is internal and shouldn't be modified, use GitRepos")

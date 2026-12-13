@@ -51,7 +51,7 @@ def generate_compile_commands(config: Config, maybe_incomplete: bool = False) ->
                 json_command["output"] = target
 
             deps = list(dependencies)
-            if len(deps) == 1:
+            if len(deps) == 1 and not deps[0].endswith((".o", ".obj", ".a", ".so", ".dylib", ".lib", ".dll")):
                 json_command["file"] = deps[0]
                 json_commands_files_list.add(deps[0])
 

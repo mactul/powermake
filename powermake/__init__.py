@@ -349,6 +349,9 @@ def archive_files(config: Config, object_files: T.Iterable[str], archive_name: T
         # We don't convert set to list for performances because that is what is used the most
         object_files = list(object_files)
 
+    if len(object_files) == 0:
+        print(warning_text('WARNING: Suspicious call of archive_files with an empty set of object_files'))
+
     command = config.archiver.basic_archive_command(output_file, object_files, config.ar_flags)
     if config.rebuild or needs_update(output_file, object_files, config.additional_includedirs):
         delete_files_from_disk(output_file)

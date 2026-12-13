@@ -768,7 +768,10 @@ def find_lib(config: Config, libname: str, *, install_dir: str = "~/.powermake/i
     if not strict_post and max_v is not None and max_v.post_number is None:
         max_v.post_number = '*'
 
-    cache_modified, lib, include, version, is_system = _find_lib(cache, config, libname, os.path.abspath(os.path.expanduser(install_dir)), package_name, git_repo, min_v, max_v, allow_prerelease, disable_system_packages, ext_pref_order=ext_pref_order, any_system_version=any_system_version)
+    try:
+        cache_modified, lib, include, version, is_system = _find_lib(cache, config, libname, os.path.abspath(os.path.expanduser(install_dir)), package_name, git_repo, min_v, max_v, allow_prerelease, disable_system_packages, ext_pref_order=ext_pref_order, any_system_version=any_system_version)
+    except EOFError:
+        raise PowerMakeRuntimeError("EOF catched, use --pkg-install-noconfirm for non-interactive shells")
     if cache_modified:
         save_cache(cache_filepath, cache)
 
