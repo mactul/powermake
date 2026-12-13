@@ -434,11 +434,13 @@ def link_files(config: Config, object_files: T.Iterable[str], archives: T.List[s
                 if dll_path is not None and os.path.exists(dll_path):
                     out = os.path.join(output_dir, os.path.basename(dll_path))
                     print_debug_info(f"Copying {lib.lib_file} into {out}", verbosity=config.verbosity)
-                    shutil.copy2(dll_path, out)
+                    shutil.copyfile(dll_path, out)
+                    os.chmod(out, 0o755)
             elif not lib.lib_file.endswith(".a"):
                 out = os.path.join(output_dir, lib.soname or os.path.basename(lib.lib_file))
                 print_debug_info(f"Copying {lib.lib_file} into {out}", verbosity=config.verbosity)
-                shutil.copy2(lib.lib_file, out)
+                shutil.copyfile(lib.lib_file, out)
+                os.chmod(out, 0o755)
         if lib.lib_file.endswith(".a"):
             if lib.lib_file not in archives:
                 if config.target_is_emscripten():
