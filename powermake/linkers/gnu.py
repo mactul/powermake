@@ -122,7 +122,7 @@ class LinkerGNU(Linker):
 
         for line in output:
             if line.startswith("libraries: ="):
-                libs = line[len("libraries: ="):].split(':')
+                libs = line[len("libraries: ="):].split(os.pathsep)
                 for lib in libs:
                     dir = os.path.realpath(lib)
                     if os.path.isdir(dir) and dir not in libraries:
