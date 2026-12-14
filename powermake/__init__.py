@@ -261,7 +261,7 @@ def compile_files(config: Config, files: T.Union[T.Set[str], T.List[str]], force
             tool = "AS"
         elif file.endswith(".asm"):
             if config.asm_compiler is None:
-                raise PowerMakeRuntimeError(display.error_text(f"No ASM compiler has been specified and the default config didn't find any.{get_missing_toolchain_hint(config)}"))
+                raise PowerMakeRuntimeError(display.error_text(f"No ASM compiler has been specified and the default config didn't find any.{get_missing_toolchain_hint(config, asm=True)}"))
             if asm_args is None:
                 asm_args = config.asm_compiler.format_args(config.defines, config.additional_includedirs, config.asm_flags)
             output_file += config.asm_compiler.obj_extension

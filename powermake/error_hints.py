@@ -1,6 +1,10 @@
 from .config import Config
 
-def get_missing_toolchain_hint(config: Config) -> str:
+def get_missing_toolchain_hint(config: Config, asm: bool = False) -> str:
+    if asm:
+        if config.host_is_windows() and config.target_is_windows():
+            return "\nHint: Install nasm or Visual Studio with MSVC"
+        return "\nHint: Install nasm"
     if config.target_is_windows() and config.target_simplified_architecture in ("x86", "x64"):
         if config.host_is_windows():
             return "\nHint: Install MinGW-w64 or llvm-MinGW and make sure gcc.exe or clang.exe is in your PATH environment variable. Otherwise, you can also install Visual Studio with MSVC."
