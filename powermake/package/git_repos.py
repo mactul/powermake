@@ -65,7 +65,7 @@ class GitRepo:
         self.tags_to_exclude: T.Tuple[str, ...] = tuple()
         self.additional_cmdline: T.Tuple[str, ...] = tuple()
 
-    def set_external_powermake_makefile(self, powermake_makefile_path: str, git_url: T.Union[str, None]) -> None:
+    def set_external_powermake_makefile(self, powermake_makefile_path: str, git_url: T.Union[str, None] = None) -> None:
         self.src_makefile_path = powermake_makefile_path
         self.makefile_git_url = git_url
 
@@ -261,7 +261,7 @@ class DefaultGitRepos(GitRepo):
             return parse_version(range[1])
         return None
 
-    def set_external_powermake_makefile(self, powermake_makefile_path: str, git_url: T.Union[str, None]) -> None:
+    def set_external_powermake_makefile(self, powermake_makefile_path: str, git_url: T.Union[str, None] = None) -> None:
         raise PowerMakeRuntimeError("DefaultGitRepos is internal and shouldn't be modified, use GitRepos")
 
     def set_tags_to_exclude(self, *regex: str) -> None:
