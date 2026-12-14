@@ -4,7 +4,9 @@ def get_missing_toolchain_hint(config: Config) -> str:
     if config.target_is_windows() and config.target_simplified_architecture in ("x86", "x64"):
         if config.host_is_windows():
             return "\nHint: Install MinGW-w64 or llvm-MinGW and make sure gcc.exe or clang.exe is in your PATH environment variable. Otherwise, you can also install Visual Studio with MSVC."
-        return "\nHint: Install MinGW-w64 or llvm-MinGW. If you install them in a non-standard location, make sure to put the path where x86_64-w64-mingw32-gcc is installed in your PATH environment variable."
+        if config.target_simplified_architecture == "x64":
+            return "\nHint: Install MinGW-w64 or llvm-MinGW. If you install them in a non-standard location, make sure to put the path where x86_64-w64-mingw32-gcc is installed in your PATH environment variable."
+        return "\nHint: Install MinGW-w64 or llvm-MinGW. If you install them in a non-standard location, make sure to put the path where i686-w64-mingw32-gcc is installed in your PATH environment variable."
     if config.host_is_linux() and config.target_is_linux() and not config.target_is_android():
         if config.target_simplified_architecture == config.host_simplified_architecture:
             return "\nHint: Install GCC or clang, on most systems a package will contain everything you want. For example, install build-essential on Debian or base-devel on ArchLinux."
