@@ -78,7 +78,7 @@ def run_meson(config: Config, build_dir: str, *additional_args: str, prefer_stat
     nasm = compilers.CompilerNASM()
     if nasm.is_available():
         content += f"nasm = '{nasm.path}'\n"
-    pkg_conf = shutil.which("shutil")
+    pkg_conf = shutil.which("pkg-config")
     if pkg_conf is not None:
         content += f"pkg-config = '{pkg_conf}'\n"
 
