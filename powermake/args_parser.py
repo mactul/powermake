@@ -152,8 +152,11 @@ def default_on_test(config: Config, args: T.List[str]) -> None:
         print("Nothing to run")
         return
     filepath, _ = max(candidate_files, key=lambda x:x[1])
-    if run_command(config, [filepath, *args]) != 0:
-        raise PowerMakeRuntimeError(error_text(f"Unable to run the file {filepath}"))
+    try:
+        if run_command(config, [filepath, *args]) != 0:
+            raise PowerMakeRuntimeError(error_text(f"Unable to run the file {filepath}"))
+    except OSError as e:
+        raise PowerMakeRuntimeError(error_text(f"Unable to run the file {filepath}\n") + str(e))
 
 
 def get_version_str() -> str:
