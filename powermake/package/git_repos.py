@@ -187,6 +187,7 @@ class DefaultGitRepos(GitRepo):
         "zs": ("zlib", tuple(), None),
         "psl": ("libpsl", tuple(), None),
         "curl_imp": ("curl", tuple(), None),
+        "sodium": ("libsodium", tuple(), None),
     }
     _preconfigured_repos: T.Dict[str, _RepoInfo] = {
         "SDL": _RepoInfo("https://github.com/libsdl-org/SDL.git", "build/makefile.py", "https://github.com/mactul/powermake-repos.git", "generic/cmake/cmake_makefile.py", tuple(), additional_cmdline=("--cmake-flag=-DSDL_SHARED=ON", "--cmake-flag=-DSDL_STATIC=ON", "--cmake-flag=-DSDL_TESTS=OFF", "--cmake-flag=-DSDL_EXAMPLES=OFF", "--copy-tree=../android-project/app/src/main/java/org/,src/"), static_flags=tuple()),
@@ -207,6 +208,7 @@ class DefaultGitRepos(GitRepo):
         "curl": _RepoInfo("https://github.com/curl/curl.git", "build/makefile.py", "https://github.com/mactul/powermake-repos.git", "generic/cmake/cmake_makefile.py", tuple(), additional_cmdline=("--dependency=ssl,None,None", "--dependency=crypto,None,None", "--dependency=z,None,None", "--dependency=psl,None,None", "--cmake-flag=-DCMAKE_C_FLAGS=-DOPENSSL_NO_ENGINE", "--emscripten-cmake-flag=-DBUILD_SHARED_LIBS=OFF"), static_flags=("--cmake-static", )),
         "libpsl": _RepoInfo("https://github.com/rockdaboot/libpsl", "makefile.py", "https://github.com/mactul/powermake-repos.git", "generic/meson/meson_makefile.py", tuple(), additional_cmdline=("--meson-flag=-Ddefault_library=both", "--emscripten-meson-flag=-Ddefault_library=static"), static_flags=tuple()),
         "lua": _RepoInfo("https://github.com/lua/lua.git", "makefile.py", "https://github.com/mactul/powermake-repos.git", "l/lua/lua_makefile.py", tuple(), additional_cmdline=tuple(), static_flags=tuple()),
+        "libsodium": _RepoInfo("https://github.com/jedisct1/libsodium.git", "makefile.py", "https://github.com/mactul/powermake-repos.git", "s/sodium/sodium_makefile.py", tuple(), additional_cmdline=tuple(), static_flags=tuple()),
     }
 
     def __init__(self) -> None:
